@@ -466,19 +466,18 @@ pub fn run_bb_passes(
         .enumerate()
         .map(|(block_idx, op)| match op.opcode {
             GeneralOp::BasicBlock(inner) => {
-                let entry;
                 #[allow(clippy::if_same_then_else)]
-                if block_idx == 0 && is_outermost {
-                    entry = EntryType::BeginningOfProgram
+                let entry = if block_idx == 0 && is_outermost {
+                    EntryType::BeginningOfProgram
                 } else if is_outermost {
-                    entry = EntryType::Index0Is0
+                    EntryType::Index0Is0
                 } else if !is_outermost && block_idx > 0 {
                     // SAFETY: Moves are shifted to after basic blocks and BBs
                     // merged. Thus, there was a seek or unbalanced loop before us.
-                    entry = EntryType::Index0Is0
+                    EntryType::Index0Is0
                 } else {
-                    entry = EntryType::Unknown
-                }
+                    EntryType::Unknown
+                };
                 let new_simple_block = opt_simple_block(inner, entry, debug, passes);
                 GenOp {
                     offset: op.offset,
